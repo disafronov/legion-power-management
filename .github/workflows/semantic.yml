@@ -62,11 +62,17 @@ jobs:
   release:
     name: "Release"
     runs-on: ubuntu-latest
-    # Runs when: push to main or rc
+    # Skip redundant release jobs after technical release commits.
     if: >-
       github.event_name == 'push' && (
-        github.ref == 'refs/heads/rc' ||
-        github.ref == 'refs/heads/main'
+        github.event.commits[1].id ||
+        !(
+          startsWith(github.event.head_commit.message, 'chore(release):') ||
+          (
+            github.ref_name == 'rc' &&
+            startsWith(github.event.head_commit.message, 'chore(prerelease):')
+          )
+        )
       )
     permissions:
       contents: write
