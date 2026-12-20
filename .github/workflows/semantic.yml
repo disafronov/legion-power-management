@@ -23,7 +23,7 @@ env:
 jobs:
   validate:
     name: "Validate"
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || (github.event.repository.private && vars.RUNNER_LABEL_PRIVATE) || 'ubuntu-latest' }}
     concurrency:
       group: semantic-validate-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -64,7 +64,7 @@ jobs:
 
   release:
     name: "Release"
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER_LABEL || (github.event.repository.private && vars.RUNNER_LABEL_PRIVATE) || 'ubuntu-latest' }}
     # Skip technical release pushes; run maintenance only on main.
     if: >-
       (
